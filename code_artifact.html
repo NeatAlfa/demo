@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>باحث قوقل المتقدم | منشئ صياغات البحث والملفات المباشرة</title>
+  <meta name="description" content="تطبيق ويب تقدمي (PWA) يعمل دون اتصال بالإنترنت لبناء صياغات البحث المتقدم في قوقل والعثور على الروابط المباشرة للملفات مثل PDF وPKG وDMG بسرعة ودقة.">
+  <meta name="theme-color" content="#0b1120" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="باحث قوقل">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b1120'/%3E%3Crect x='6' y='6' width='116' height='116' rx='24' fill='none' stroke='%2338bdf8' stroke-width='4' stroke-opacity='0.45'/%3E%3Ccircle cx='56' cy='54' r='26' fill='none' stroke='%2338bdf8' stroke-width='10'/%3E%3Cline x1='75' y1='73' x2='98' y2='96' stroke='%2310b981' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M48 48l-7 6 7 6M64 48l7 6-7 6' fill='none' stroke='%23e2e8f0' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <style>
+    /* ============================================================
+       Design Tokens & Themes (Zero external dependencies)
+       ============================================================ */
+    :root {
+      --bg-page: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-2: #162036;
+      --bg-surface-3: #1e293b;
+      --bg-glass: rgba(15, 23, 42, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+      --accent-soft-blue: rgba(59, 130, 246, 0.14);
+      --accent-soft-cyan: rgba(34, 211, 238, 0.12);
+      --accent-soft-emerald: rgba(16, 185, 129, 0.14);
+      --accent-soft-amber: rgba(245, 158, 11, 0.14);
+      --accent-soft-rose: rgba(244, 63, 94, 0.14);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.36);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Arabic", "Noto Sans Arabic", "Cairo", "Tajawal", Tahoma, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-surface-3: #e2e8f0;
+      --bg-glass: rgba(255, 255, 255, 0.90);
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --accent-cyan: #0891b2;
+      --accent-emerald: #059669;
+      --accent-amber: #d97706;
+      --accent-rose: #e11d48;
+      --accent-soft-blue: rgba(37, 99, 235, 0.10);
+      --accent-soft-cyan: rgba(8, 145, 178, 0.10);
+      --accent-soft-emerald: rgba(5, 150, 105, 0.10);
+      --accent-soft-amber: rgba(217, 119, 6, 0.12);
+      --accent-soft-rose: rgba(225, 29, 72, 0.10);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.09);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 65% 40% at 15% -10%, rgba(59, 130, 246, 0.13), transparent 65%),
+        radial-gradient(ellipse 50% 35% at 88% 0%, rgba(16, 185, 129, 0.10), transparent 65%);
+      background-attachment: fixed;
+    }
+
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: inherit;
+    }
+
+    button { cursor: pointer; }
+
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 14px 48px;
+    }
+
+    /* Icons */
+    .ico {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 22px; height: 22px; }
+
+    /* ============================================================
+       Sticky Header & Live Query Bar
+       ============================================================ */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--accent-cyan);
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.16);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-surface-3);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-surface-3);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      direction: ltr;
+    }
+
+    /* Main Keyword Row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap .search-ico {
+      position: absolute;
+      right: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .main-search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 40px 9px 76px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .main-search-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    .input-right-tools {
+      position: absolute;
+      left: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-clear {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .mini-clear:hover { color: var(--text-primary); background: var(--bg-surface-3); }
+
+    /* Query Preview Box */
+    .preview-box {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-textarea {
+      width: 100%;
+      min-height: 44px;
+      max-height: 110px;
+      resize: vertical;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    .preview-textarea:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .preview-textarea[readonly] {
+      cursor: default;
+      color: #67e8f9;
+    }
+    html[data-theme="light"] .preview-textarea[readonly] {
+      color: #0e7490;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { background: var(--bg-surface-3); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.08); border-color: rgba(125, 211, 252, 0.65); }
+
+    .btn-emerald {
+      background: var(--accent-soft-emerald);
+      border-color: rgba(16, 185, 129, 0.38);
+      color: var(--accent-emerald);
+    }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.22); }
+
+    .btn-amber {
+      background: var(--accent-soft-amber);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: var(--accent-amber);
+    }
+
+    .btn-danger {
+      background: var(--accent-soft-rose);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--accent-rose);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* ============================================================
+       Navigation Tabs
+       ============================================================ */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 14px 0 6px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      min-height: 42px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.20), rgba(34, 211, 238, 0.14));
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--text-primary);
+      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.12);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-3);
+      color: var(--text-secondary);
+    }
+    .nav-tab.active .tab-badge {
+      background: var(--accent-cyan);
+      color: #082f49;
+    }
+
+    .tab-panel { display: none; padding-top: 10px; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       Cards, Accordions & Sections
+       ============================================================ */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 2px 0 0;
+    }
+
+    details.accordion {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    details.accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    details.accordion > summary::-webkit-details-marker { display: none; }
+    details.accordion > summary:hover { background: var(--bg-surface-2); }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .summary-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+    details.accordion[open] > summary .summary-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Form Fields */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .op-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      direction: ltr;
+      unicode-bidi: isolate;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft-blue);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+    .input-group .input { flex: 1; }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* Chips & Tags */
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tab {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .cat-tab.active {
+      background: var(--accent-soft-cyan);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: var(--text-primary);
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 35px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { border-color: var(--accent-cyan); }
+    .chip.selected {
+      background: var(--accent-soft-blue);
+      border-color: var(--accent-blue);
+      color: #dbeafe;
+    }
+    html[data-theme="light"] .chip.selected {
+      color: #1e40af;
+    }
+    .chip.binary-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+    .chip.indexed-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tag-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft-cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tag-remove {
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.7;
+      padding: 0 2px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .tag-remove:hover { opacity: 1; color: var(--accent-rose); }
+
+    /* Callout Banner */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.84rem;
+    }
+    .callout-amber {
+      background: var(--accent-soft-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--text-primary);
+    }
+    .callout-emerald {
+      background: var(--accent-soft-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: var(--text-primary);
+    }
+    .callout-blue {
+      background: var(--accent-soft-blue);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      color: var(--text-primary);
+    }
+
+    /* Switch rows for Open Directories */
+    .switch-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .switch-card:hover { border-color: var(--border-strong); }
+    .switch-card.active {
+      border-color: var(--accent-emerald);
+      background: var(--accent-soft-emerald);
+    }
+    .switch-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-emerald);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Preset Cards */
+    .preset-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .preset-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+    }
+    .preset-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      margin: 0 0 4px;
+    }
+    .preset-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .preset-syntax {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      direction: ltr;
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-cyan);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .status-active { background: var(--accent-soft-emerald); color: var(--accent-emerald); }
+    .status-dir { background: var(--accent-soft-cyan); color: var(--accent-cyan); }
+    .status-legacy { background: var(--accent-soft-amber); color: var(--accent-amber); }
+    .status-retired { background: var(--accent-soft-rose); color: var(--accent-rose); }
+
+    /* History / Favorites rows */
+    .list-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+    .list-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .list-item-query {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      direction: ltr;
+      text-align: left;
+      background: var(--bg-surface);
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      word-break: break-all;
+    }
+
+    /* PWA Canvas Preview */
+    .pwa-icon-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+    }
+    .toast {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .muted { color: var(--text-secondary); font-size: 0.84rem; }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .brand-sub { display: none; }
+      .kbd-hint { display: none; }
+      .action-bar .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       Sticky Live Query Builder Header
+       ============================================================ -->
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg class="ico ico-lg" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+              <path d="M9.2 9.2 7.5 11l1.7 1.8M12.8 9.2 14.5 11l-1.7 1.8"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">باحث قوقل المتقدم</h1>
+            <p class="brand-sub">منشئ صياغات البحث والروابط المباشرة للملفات — يعمل 100% دون إنترنت</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="btnInstallTop" style="display:none;" title="تثبيت التطبيق">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            <span>تثبيت</span>
+          </button>
+          <button type="button" class="icon-btn" id="btnThemeToggle" title="تبديل المظهر (ليلي / نهاري)" aria-label="تبديل المظهر">
+            <svg class="ico" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyword Input -->
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg class="ico search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+          <input type="text" id="mainKeyword" class="main-search-input" placeholder="اكتب كلمات البحث الأساسية هنا... (اضغط / للتركيز السريع)" autocomplete="off">
+          <div class="input-right-tools">
+            <span class="kbd-hint">/</span>
+            <button type="button" class="mini-clear" id="btnClearKeyword" title="مسح الكلمات" aria-label="مسح الكلمات">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Query Preview & Actions -->
+      <div class="preview-box">
+        <div class="preview-head">
+          <span class="preview-label">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            معاينة الصيغة النهائية (Google Query)
+          </span>
+          <div class="preview-meta">
+            <span id="activeParamsBadge" class="status-badge status-dir" style="display:none;"></span>
+            <button type="button" class="btn btn-sm" id="btnToggleManual">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>تحرير يدوي</span>
+            </button>
+          </div>
+        </div>
+        <textarea id="queryPreview" class="preview-textarea" readonly rows="2" placeholder="ستظهر صيغة البحث المتقدمة هنا تلقائياً عند الكتابة أو اختيار الصياغات..."></textarea>
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btnSearchGoogle" title="اختصار: Ctrl/Cmd + Enter">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <span>بحث في قوقل</span>
+          </button>
+          <button type="button" class="btn btn-emerald" id="btnSearchScholar">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m22 10-10-5L2 10l10 5 10-5Z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+            <span>Google Scholar</span>
+          </button>
+          <button type="button" class="btn" id="btnCopyQuery" title="اختصار: Ctrl/Cmd + Shift + C">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>نسخ الصيغة</span>
+          </button>
+          <button type="button" class="btn" id="btnCopyUrl">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>نسخ الرابط</span>
+          </button>
+          <button type="button" class="btn btn-amber" id="btnOpenSaveFav">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>حفظ كمفضلة</span>
+          </button>
+          <button type="button" class="btn btn-danger" id="btnResetAll">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>إعادة ضبط</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="أقسام التطبيق">
+      <button type="button" class="nav-tab active" data-tab="builder">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+        بناء البحث
+      </button>
+      <button type="button" class="nav-tab" data-tab="presets">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        قوالب جاهزة
+        <span class="tab-badge">15</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="history">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        السجل والمفضلة
+        <span class="tab-badge" id="historyCountBadge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="cheatsheet">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        دليل الصياغات
+      </button>
+      <button type="button" class="nav-tab" data-tab="pwa">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+        تثبيت التطبيق
+      </button>
+    </nav>
+
+    <!-- ============================================================
+         TAB 1: Main Builder
+         ============================================================ -->
+    <section class="tab-panel active" id="tab-builder">
+
+      <!-- Categorized File Type Selector -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <svg class="ico" style="color:var(--accent-cyan)" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg>
+              اختيار صيغ الملفات (متعدد الاختيار)
+            </h2>
+            <p class="card-desc">
+              <span class="legend-dot" style="background:var(--accent-emerald)"></span>مدعوم نصياً مباشرة في قوقل
+              &nbsp;|&nbsp;
+              <span class="legend-dot" style="background:var(--accent-amber)"></span>ملف ثنائي / حزمة تثبيت (يُفضّل معه صيغة الفهارس المفتوحة)
+            </p>
+          </div>
+          <div class="segmented" id="fileOpModeGroup" role="group" aria-label="طريقة صياغة نوع الملف">
+            <button type="button" class="seg-btn active" data-mode="filetype"><span class="ltr">filetype:</span></button>
+            <button type="button" class="seg-btn" data-mode="ext"><span class="ltr">ext:</span></button>
+            <button type="button" class="seg-btn" data-mode="inurl"><span class="ltr">inurl:.ext</span></button>
+          </div>
+        </div>
+
+        <div class="cat-tabs" id="fileCatTabs"></div>
+        <div class="chip-grid" id="fileChipsGrid"></div>
+
+        <!-- Custom extension + Selected summary -->
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="field">
+            <label class="field-label" for="customExtInput">إضافة صيغة مخصصة (تُحفظ محلياً)</label>
+            <div class="input-group">
+              <input type="text" id="customExtInput" class="input ltr" placeholder="مثال: nfo أو pak أو zst">
+              <button type="button" class="btn btn-emerald" id="btnAddCustomExt">+ إضافة</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">الصيغ المختارة حالياً <button type="button" class="btn btn-sm" id="btnClearExts">مسح الصيغ</button></span>
+            <div class="tags-list" id="selectedExtsTags"></div>
+          </div>
+        </div>
+
+        <!-- Smart Binary Extension Alert -->
+        <div class="callout callout-amber" id="binaryHintBox" style="display:none;">
+          <div>
+            <strong>ملاحظة ذكية للملفات الثنائية والحزم (مثل <span class="ltr">.pkg / .dmg / .zip / .iso / .exe</span>):</strong>
+            محرك قوقل لا يفهرس محتوى هذه الملفات عادةً؛ لذلك البحث بـ <span class="ltr">filetype:</span> وحده قد يعطي نتائج قليلة.
+          </div>
+          <button type="button" class="btn btn-amber btn-sm" id="btnEnableBinaryMode">
+            تفعيل صيغة الروابط المباشرة/الفهارس للملفات الثنائية
+          </button>
+        </div>
+      </div>
+
+      <!-- Accordion 1: Exact, Logic & Exclusions -->
+      <details class="accordion" open>
+        <summary>
+          <span class="summary-left">
+            <svg class="ico" style="color:var(--accent-blue)" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            المطابقة والمنطق والاستثناء
+          </span>
+          <svg class="ico summary-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label">عبارات مطابقة تماماً <span class="op-badge">"..."</span></label>
+              <div class="input-group">
+                <input type="text" id="exactInput" class="input" placeholder="مثال: دليل المستخدم الرسمي">
+                <button type="button" class="btn" id="btnAddExact">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="exactTags"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">كلمات بديلة (أي منها) <span class="op-badge">OR</span></label>
+              <div class="input-group">
+                <input type="text" id="orInput" class="input" placeholder="مثال: تحميل ثم اضغط إضافة">
+                <button type="button" class="btn" id="btnAddOr">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="orTags"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">استبعاد كلمات <span class="op-badge">-word</span></label>
+              <div class="input-group">
+                <input type="text" id="excludeInput" class="input" placeholder="مثال: مدفوع أو crack">
+                <button type="button" class="btn" id="btnAddExclude">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="excludeTags"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">مجموعة كلمات مطلوبة بأقواس <span class="op-badge">( ... )</span></label>
+              <input type="text" id="groupedInput" class="input" placeholder="مثال: macOS OR Sonoma">
+            </div>
+
+            <div class="field">
+              <label class="field-label">تقارب الكلمات <span class="op-badge">AROUND(N)</span></label>
+              <div class="input-group">
+                <input type="text" id="aroundW1" class="input" placeholder="الكلمة 1">
+                <input type="number" id="aroundN" class="input ltr" style="max-width:74px;" min="1" max="50" value="3" title="المسافة بالكلمات">
+                <input type="text" id="aroundW2" class="input" placeholder="الكلمة 2">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">نطاق رقمي / سنوات / أسعار <span class="op-badge">min..max</span></label>
+              <div class="input-group">
+                <input type="text" id="rangeMin" class="input ltr" placeholder="من (مثال 2022)">
+                <input type="text" id="rangeMax" class="input ltr" placeholder="إلى (مثال 2026)">
+                <button type="button" class="btn" id="btnInsertWildcard" title="إدراج حرف البدل * في حقل البحث">* بدل</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 2: Sites, Domains & URLs -->
+      <details class="accordion" open>
+        <summary>
+          <span class="summary-left">
+            <svg class="ico" style="color:var(--accent-cyan)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+            المواقع والنطاقات والروابط
+          </span>
+          <svg class="ico summary-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label">داخل مواقع محددة <span class="op-badge">site:</span></label>
+              <div class="input-group">
+                <input type="text" id="siteInput" class="input ltr" placeholder="github.com أو .gov.sa">
+                <button type="button" class="btn" id="btnAddSite">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="siteTags"></div>
+              <div class="chip-grid" style="margin-top:6px;" id="quickSiteChips"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">استبعاد مواقع <span class="op-badge">-site:</span></label>
+              <div class="input-group">
+                <input type="text" id="excludeSiteInput" class="input ltr" placeholder="pinterest.com">
+                <button type="button" class="btn" id="btnAddExcludeSite">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="excludeSiteTags"></div>
+              <div class="chip-grid" style="margin-top:6px;" id="quickExcludeSiteChips"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                <span>يحتوي الرابط على</span>
+                <span class="segmented" id="inurlModeGroup">
+                  <button type="button" class="seg-btn active" data-mode="inurl"><span class="ltr">inurl:</span></button>
+                  <button type="button" class="seg-btn" data-mode="allinurl"><span class="ltr">allinurl:</span></button>
+                </span>
+              </label>
+              <div class="input-group">
+                <input type="text" id="inurlInput" class="input ltr" placeholder="downloads أو releases">
+                <button type="button" class="btn" id="btnAddInurl">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="inurlTags"></div>
+              <div class="chip-grid" style="margin-top:6px;" id="quickInurlChips"></div>
+            </div>
+
+            <div class="field">
+              <label class="field-label">استبعاد من الرابط <span class="op-badge">-inurl:</span></label>
+              <div class="input-group">
+                <input type="text" id="excludeInurlInput" class="input ltr" placeholder="login أو html">
+                <button type="button" class="btn" id="btnAddExcludeInurl">+ إضافة</button>
+              </div>
+              <div class="tags-list" id="excludeInurlTags"></div>
+              <div class="chip-grid" style="margin-top:6px;" id="quickExcludeInurlChips"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 3: Title, Body & Anchor -->
+      <details class="accordion">
+        <summary>
+          <span class="summary-left">
+            <svg class="ico" style="color:var(--accent-violet)" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            العنوان والمحتوى ونص الرابط
+          </span>
+          <svg class="ico summary-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label">
+                <span>في عنوان الصفحة</span>
+                <span class="segmented" id="intitleModeGroup">
+                  <button type="button" class="seg-btn active" data-mode="intitle"><span class="ltr">intitle:</span></button>
+                  <button type="button" class="seg-btn" data-mode="allintitle"><span class="ltr">allintitle:</span></button>
+                </span>
+              </label>
+              <input type="text" id="intitleInput" class="input" placeholder="مثال: دليل برمجة بايثون">
+            </div>
+
+            <div class="field">
+              <label class="field-label">استبعاد من العنوان <span class="op-badge">-intitle:</span></label>
+              <input type="text" id="excludeIntitleInput" class="input" placeholder="مثال: كورس مدفوع">
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                <span>داخل نص الصفحة</span>
+                <span class="segmented" id="intextModeGroup">
+                  <button type="button" class="seg-btn active" data-mode="intext"><span class="ltr">intext:</span></button>
+                  <button type="button" class="seg-btn" data-mode="allintext"><span class="ltr">allintext:</span></button>
+                </span>
+              </label>
+              <input type="text" id="intextInput" class="input" placeholder="كلمة أو عبارة داخل محتوى الصفحة">
+            </div>
+
+            <div class="field">
+              <label class="field-label">
+                <span>في نص الروابط</span>
+                <span class="segmented" id="inanchorModeGroup">
+                  <button type="button" class="seg-btn active" data-mode="inanchor"><span class="ltr">inanchor:</span></button>
+                  <button type="button" class="seg-btn" data-mode="allinanchor"><span class="ltr">allinanchor:</span></button>
+                </span>
+              </label>
+              <input type="text" id="inanchorInput" class="input" placeholder="النص المستخدم للإشارة للرابط">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Accordion 4: Open Directories & Direct Links -->
+      <details class="accordion" open>
+        <summary>
+          <span class="summary-left">
+            <svg class="ico" style="color:var(--accent-emerald)" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            الفهارس المفتوحة والروابط المباشرة (Direct Links & Open Directories)
+          </span>
+          <svg class="ico summary-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <p class="muted" style="margin:0 0 12px;">فعّل هذه الخيارات للوصول إلى مجلدات الملفات المفتوحة وروابط التحميل المباشرة مع استبعاد صفحات الويب الوسيطة.</p>
+          <div class="grid-2" id="openDirSwitches"></div>
+        </div>
+      </details>
+
+      <!-- Accordion 5: Filters & URL Parameters -->
+      <details class="accordion">
+        <summary>
+          <span class="summary-left">
+            <svg class="ico" style="color:var(--accent-amber)" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            الفلاتر والبارامترات المتقدمة (Google URL Parameters)
+          </span>
+          <svg class="ico summary-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="accordion-body">
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="paramTime">النطاق الزمني <span class="op-badge">tbs=qdr:</span></label>
+              <select id="paramTime" class="select">
+                <option value="">الكل</option>
+                <option value="h">آخر ساعة</option>
+                <option value="d">آخر يوم</option>
+                <option value="w">آخر أسبوع</option>
+                <option value="m">آخر شهر</option>
+                <option value="y">آخر سنة</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramLang">اللغة <span class="op-badge">lr=</span></label>
+              <select id="paramLang" class="select">
+                <option value="">الكل</option>
+                <option value="lang_ar">العربية (lang_ar)</option>
+                <option value="lang_en">الإنجليزية (lang_en)</option>
+                <option value="lang_fr">الفرنسية (lang_fr)</option>
+                <option value="lang_de">الألمانية (lang_de)</option>
+                <option value="lang_es">الإسبانية (lang_es)</option>
+                <option value="lang_ja">اليابانية (lang_ja)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramCountry">الدولة <span class="op-badge">gl=</span></label>
+              <select id="paramCountry" class="select">
+                <option value="">الكل</option>
+                <option value="SA">السعودية (SA)</option>
+                <option value="AE">الإمارات (AE)</option>
+                <option value="EG">مصر (EG)</option>
+                <option value="JO">الأردن (JO)</option>
+                <option value="US">أمريكا (US)</option>
+                <option value="GB">بريطانيا (GB)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramAfter">بعد تاريخ <span class="op-badge">after:</span></label>
+              <input type="date" id="paramAfter" class="input ltr">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramBefore">قبل تاريخ <span class="op-badge">before:</span></label>
+              <input type="date" id="paramBefore" class="input ltr">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramSafe">البحث الآمن <span class="op-badge">safe=</span></label>
+              <select id="paramSafe" class="select">
+                <option value="">افتراضي</option>
+                <option value="active">مفعّل (active)</option>
+                <option value="off">معطّل (off)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="paramTab">نوع النتائج <span class="op-badge">udm / tbm</span></label>
+              <select id="paramTab" class="select">
+                <option value="">ويب عادي</option>
+                <option value="udm:14">ويب صافي بدون AI (udm=14)</option>
+                <option value="udm:2">صور (udm=2)</option>
+                <option value="tbm:vid">فيديو (tbm=vid)</option>
+                <option value="tbm:nws">أخبار (tbm=nws)</option>
+                <option value="tbm:bks">كتب (tbm=bks)</option>
+              </select>
+            </div>
+
+            <label class="switch-card" style="align-self:end;">
+              <div>
+                <div style="font-weight:700;font-size:0.86rem;">بحث حرفي (Verbatim)</div>
+                <div class="ltr muted" style="font-size:0.74rem;">tbs=li:1</div>
+              </div>
+              <input type="checkbox" id="paramVerbatim">
+            </label>
+
+            <label class="switch-card" style="align-self:end;">
+              <div>
+                <div style="font-weight:700;font-size:0.86rem;">إظهار النتائج المخفية/المكررة</div>
+                <div class="ltr muted" style="font-size:0.74rem;">filter=0</div>
+              </div>
+              <input type="checkbox" id="paramFilter0">
+            </label>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            <div class="field-label" style="margin-bottom:8px;">
+              <span>معاملات قديمة / تجريبية / محدودة (لإدراج سريع في كلمة البحث)</span>
+              <span class="status-badge status-legacy">محدود / قديم</span>
+            </div>
+            <div class="chip-grid" id="legacyChips"></div>
+          </div>
+        </div>
+      </details>
+
+    </section>
+
+    <!-- ============================================================
+         TAB 2: Smart Presets Gallery
+         ============================================================ -->
+    <section class="tab-panel" id="tab-presets">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">قوالب بحث جاهزة (بنقرة واحدة)</h2>
+            <p class="card-desc">اضغط على أي قالب لتعبئة المنشئ تلقائياً مع الاحتفاظ بكلمة البحث التي كتبتها.</p>
+          </div>
+        </div>
+        <div class="grid-3" id="presetsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: History & Favorites
+         ============================================================ -->
+    <section class="tab-panel" id="tab-history">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">المفضلة المحفوظة</h2>
+              <p class="card-desc">احفظ إعداداتك المخصصة وأعد استخدامها لاحقاً.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnExportJson">تصدير JSON</button>
+              <button type="button" class="btn btn-sm" id="btnImportJson">استيراد JSON</button>
+              <input type="file" id="importJsonFile" accept="application/json" style="display:none;">
+            </div>
+          </div>
+          <div id="favoritesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">سجل البحث (آخر 30 صيغة)</h2>
+              <p class="card-desc">يُسجّل تلقائياً عند البحث أو النسخ.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger" id="btnClearHistory">مسح السجل</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: Operator Cheat Sheet
+         ============================================================ -->
+    <section class="tab-panel" id="tab-cheatsheet">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">دليل صياغات ومعاملات قوقل الشامل</h2>
+            <p class="card-desc">ابحث أو فلتر حسب الحالة، واضغط «تجربة الآن» لإدراج الصيغة مباشرة في المنشئ.</p>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom:12px;flex-wrap:wrap;">
+          <input type="text" id="cheatSearch" class="input" placeholder="ابحث في الصياغات (مثال: filetype أو title أو udm)...">
+          <select id="cheatFilter" class="select" style="max-width:200px;">
+            <option value="all">جميع الحالات</option>
+            <option value="active">نشط</option>
+            <option value="dir">للفهارس/الروابط</option>
+            <option value="legacy">محدود/قديم</option>
+            <option value="retired">متوقف</option>
+          </select>
+        </div>
+        <div class="grid-2" id="cheatGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: PWA Install & Export Center
+         ============================================================ -->
+    <section class="tab-panel" id="tab-pwa">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">تثبيت التطبيق كتطبيق مستقل (PWA) والعمل دون إنترنت</h2>
+            <p class="card-desc">يولّد هذا القسم جميع ملفات التطبيق الحقيقية (Manifest + Service Worker + Icons) مباشرة من متصفحك.</p>
+          </div>
+        </div>
+
+        <div class="callout callout-emerald" style="margin-top:0;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img id="pwaIconPreviewImg" class="pwa-icon-preview" alt="أيقونة باحث قوقل المتقدم">
+            <div>
+              <div style="font-weight:800;font-size:1.05rem;">باحث قوقل المتقدم</div>
+              <div class="muted" id="pwaStatusText">جاهز لتوليد ملفات PWA والتثبيت عبر HTTPS أو localhost.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnInstallPwaMain" style="display:none;">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+            تثبيت التطبيق الآن
+          </button>
+        </div>
+
+        <h3 style="font-size:0.95rem;margin:0 0 10px;">تنزيل ملفات التطبيق الكاملة (احفظها جميعاً في مجلد واحد)</h3>
+        <div class="action-bar" style="margin-bottom:18px;">
+          <button type="button" class="btn btn-primary" id="dlIndexHtml">تنزيل index.html</button>
+          <button type="button" class="btn btn-emerald" id="dlManifest">تنزيل manifest.json</button>
+          <button type="button" class="btn btn-emerald" id="dlSw">تنزيل sw.js</button>
+          <button type="button" class="btn" id="dlIcon192">تنزيل icon-192.png</button>
+          <button type="button" class="btn" id="dlIcon512">تنزيل icon-512.png</button>
+          <button type="button" class="btn btn-amber" id="dlStartServer">تنزيل start-server.command</button>
+          <button type="button" class="btn" id="dlReadme">تنزيل README.txt</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="list-item">
+            <strong style="color:var(--accent-cyan);">1) التثبيت على macOS (Brave / Chrome)</strong>
+            <div class="muted">ضع الملفات التي نزّلتها في مجلد واحد، ثم شغّل الأمر التالي في الطرفية أو افتح <span class="ltr">start-server.command</span>:</div>
+            <div class="list-item-query">python3 -m http.server 8000</div>
+            <div class="muted">ثم افتح <span class="ltr">http://localhost:8000</span> واضغط أيقونة التثبيت في شريط العنوان.</div>
+          </div>
+          <div class="list-item">
+            <strong style="color:var(--accent-emerald);">2) التثبيت على Android (Chrome / Brave)</strong>
+            <div class="muted">بعد رفع المجلد على استضافة HTTPS مجانية، افتح الرابط من الجوال ثم اختر من القائمة: <strong>«التثبيت على الشاشة الرئيسية»</strong> أو <strong>«Install app»</strong>.</div>
+          </div>
+          <div class="list-item">
+            <strong style="color:var(--accent-amber);">3) استضافة HTTPS مجانية خلال دقيقة</strong>
+            <div class="muted">يمكنك سحب المجلد وإفلاته في <strong>Netlify Drop</strong> أو رفعه إلى مستودع <strong>GitHub Pages</strong> للحصول على رابط HTTPS يعمل في أي مكان مع تحديث تلقائي.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Save Favorite Modal -->
+  <div class="modal-backdrop" id="saveFavModal" role="dialog" aria-modal="true" aria-labelledby="saveFavTitle">
+    <div class="modal">
+      <h3 id="saveFavTitle" style="margin:0 0 8px;">حفظ الصيغة الحالية في المفضلة</h3>
+      <p class="muted" style="margin:0 0 12px;">اختر اسماً واضحاً لتسهيل الرجوع إلى هذه الإعدادات لاحقاً.</p>
+      <input type="text" id="favNameInput" class="input" placeholder="مثال: ملفات PKG لماك أو كتب PDF هندسية">
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn" id="btnCancelFav">إلغاء</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSaveFav">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         Static Data Definitions
+         ============================================================ */
+      const BINARY_EXTS = new Set([
+        'pkg', 'dmg', 'app', 'ipa', 'apk', 'aab', 'exe', 'msi', 'deb', 'rpm', 'appimage',
+        'iso', 'img', 'bin', 'hex', 'elf', 'pup', 'fw', 'zip', 'rar', '7z', 'tar', 'gz',
+        'bz2', 'xz', 'tgz', 'psd', 'ai', 'eps', 'indd', 'fig', 'ttf', 'otf', 'woff2',
+        'mp4', 'mkv', 'mov', 'avi', 'webm', 'mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg',
+        'sqlite', 'db', 'bak', 'stl', 'obj', 'fbx', 'blend', 'step', 'stp', 'iges', 'dwg', 'dxf'
+      ]);
+
+      const FILE_CATEGORIES = [
+        {
+          id: 'docs',
+          label: 'مستندات وكتب ومكتبي',
+          exts: ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'rtf', 'odt', 'ods', 'odp', 'epub', 'mobi', 'azw3', 'djvu', 'tex', 'md', 'xml', 'json']
+        },
+        {
+          id: 'packages',
+          label: 'حزم تثبيت وبرامج وأنظمة',
+          exts: ['pkg', 'dmg', 'app', 'ipa', 'apk', 'aab', 'exe', 'msi', 'deb', 'rpm', 'appimage', 'iso', 'img', 'bin', 'hex', 'elf', 'pup', 'fw']
+        },
+        {
+          id: 'archives',
+          label: 'أرشيف ومضغوط',
+          exts: ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'tgz']
+        },
+        {
+          id: 'media_design',
+          label: 'صور وتصميم وخطوط',
+          exts: ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'psd', 'ai', 'eps', 'indd', 'fig', 'tiff', 'raw', 'dng', 'ttf', 'otf', 'woff2']
+        },
+        {
+          id: 'av_subs',
+          label: 'صوت وفيديو وترجمة',
+          exts: ['mp4', 'mkv', 'mov', 'avi', 'webm', 'mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg', 'srt', 'vtt', 'ass']
+        },
+        {
+          id: 'code_data',
+          label: 'برمجة وبيانات وتهيئة',
+          exts: ['py', 'js', 'ts', 'html', 'css', 'php', 'sh', 'ps1', 'sql', 'sqlite', 'db', 'bak', 'log', 'env', 'conf', 'ini', 'yml', 'yaml', 'toml', 'ipynb']
+        },
+        {
+          id: 'cad_3d',
+          label: 'ثلاثي الأبعاد وهندسة',
+          exts: ['stl', 'obj', 'fbx', 'blend', 'step', 'stp', 'iges', 'dwg', 'dxf']
+        }
+      ];
+
+      const QUICK_SITES = ['.gov', '.edu', '.org', '.sa', '.gov.sa', '.edu.sa', 'github.com', 'archive.org', 'reddit.com', 'stackoverflow.com', 'drive.google.com', 'docs.google.com', 'huggingface.co', 'arxiv.org', 'medium.com', 'youtube.com'];
+      const QUICK_EXCLUDE_SITES = ['pinterest.com', 'quora.com', 'facebook.com', 'tiktok.com', 'instagram.com'];
+      const QUICK_INURL = ['download', 'downloads', 'files', 'uploads', 'releases', 'archive', 'pub', 'mirror', 'manual', 'docs', 'cdn', 'wp-content/uploads'];
+      const QUICK_EXCLUDE_INURL = ['login', 'signup', 'register', 'html', 'htm', 'php', 'jsp', 'asp'];
+
+      const OPEN_DIR_OPTIONS = [
+        { id: 'indexOf', title: 'فهرس مجلدات عام', syntax: 'intitle:"index of"' },
+        { id: 'indexOfSlash', title: 'فهرس جذري / مجلد', syntax: 'intitle:"index of /"' },
+        { id: 'parentDir', title: 'دليل أب (Parent Directory)', syntax: '"parent directory"' },
+        { id: 'dirListing', title: 'عنوان Directory Listing', syntax: 'intitle:"directory listing"' },
+        { id: 'cleanIndex', title: 'فهرس صافي بدون صفحات ويب', syntax: 'intitle:"index of" -inurl:(html|htm|php|asp|jsp)' },
+        { id: 'lastModified', title: 'نمط قوائم السيرفرات', syntax: '"last modified" "size"' },
+        { id: 'excludeNoise', title: 'استبعاد صفحات التسجيل والسلة', syntax: '-inurl:(signup|login|register|cart)' },
+        { id: 'matchExtInDir', title: 'مطابقة الصيغة كنص/رابط داخل الفهرس', syntax: '+".ext" / inurl:.ext' }
+      ];
+
+      const LEGACY_CHIPS = [
+        { label: 'related:', insert: 'related:example.com' },
+        { label: 'source:', insert: 'source:reuters' },
+        { label: 'define:', insert: 'define:' },
+        { label: 'weather:', insert: 'weather:Riyadh' },
+        { label: 'stocks:', insert: 'stocks:AAPL' },
+        { label: 'map:', insert: 'map:Riyadh' }
+      ];
+
+      const PRESETS = [
+        { id: 'pdf_direct', title: 'كتب وملفات PDF مباشرة', desc: 'البحث عن ملفات PDF مفهرسة مباشرة مع استبعاد الصفحات المزعجة.', syntax: 'filetype:pdf -site:pinterest.com', apply: (s) => { s.exts = ['pdf']; s.fileOpMode = 'filetype'; s.excludeSites = ['pinterest.com']; } },
+        { id: 'papers', title: 'أوراق علمية وأبحاث جامعية', desc: 'مصادر أكاديمية بصيغة PDF داخل .edu أو arxiv.org.', syntax: 'filetype:pdf (site:.edu OR site:arxiv.org)', apply: (s) => { s.exts = ['pdf']; s.fileOpMode = 'filetype'; s.sites = ['.edu', 'arxiv.org']; } },
+        { id: 'pkg_direct', title: 'ملفات PKG وحزم تثبيت مباشرة', desc: 'استهداف فهارس مفتوحة لتحميل حزم macOS PKG مباشرة.', syntax: 'intitle:"index of" -inurl:(html|htm|php|asp|jsp) inurl:.pkg', apply: (s) => { s.exts = ['pkg']; s.fileOpMode = 'inurl'; s.openDirs.cleanIndex = true; s.openDirs.matchExtInDir = true; s.openDirs.excludeNoise = true; } },
+        { id: 'installers', title: 'مثبّتات برامج وأنظمة', desc: 'البحث عن DMG / EXE / APK / ISO داخل الفهارس المفتوحة.', syntax: 'intitle:"index of" (inurl:.dmg OR inurl:.exe OR inurl:.apk OR inurl:.iso)', apply: (s) => { s.exts = ['dmg', 'exe', 'apk', 'iso']; s.fileOpMode = 'inurl'; s.openDirs.cleanIndex = true; s.openDirs.excludeNoise = true; } },
+        { id: 'open_index', title: 'فهارس ملفات مفتوحة (Index of)', desc: 'اكتشاف مجلدات خوادم مفتوحة للتحميل المباشر.', syntax: 'intitle:"index of /" "parent directory" -inurl:(html|htm|php|asp|jsp)', apply: (s) => { s.openDirs.indexOfSlash = true; s.openDirs.parentDir = true; s.openDirs.cleanIndex = true; s.openDirs.lastModified = true; } },
+        { id: 'manuals', title: 'كتيبات وأدلة الاستخدام الرسمية', desc: 'العثور على كتيبات التشغيل بصيغة PDF.', syntax: 'filetype:pdf (manual OR guide OR "دليل المستخدم")', apply: (s) => { s.exts = ['pdf']; s.fileOpMode = 'filetype'; s.inurls = ['manual', 'docs']; s.orTerms = ['manual', 'guide', 'دليل']; } },
+        { id: 'data_sheets', title: 'جداول وبيانات (XLSX / CSV)', desc: 'البحث عن ملفات بيانات مفتوحة وتحليلها.', syntax: '(filetype:xlsx OR filetype:csv)', apply: (s) => { s.exts = ['xlsx', 'csv']; s.fileOpMode = 'filetype'; } },
+        { id: 'gdrive', title: 'ملفات عامة على Google Drive / Docs', desc: 'البحث عن الملفات والمستندات المشتركة للعامة.', syntax: '(site:drive.google.com OR site:docs.google.com)', apply: (s) => { s.sites = ['drive.google.com', 'docs.google.com']; } },
+        { id: 'github_rel', title: 'إصدارات وملفات GitHub Releases', desc: 'الوصول المباشر لصفحات تنزيل الإصدارات في GitHub.', syntax: 'site:github.com inurl:releases', apply: (s) => { s.sites = ['github.com']; s.inurls = ['releases']; } },
+        { id: 'design_fonts', title: 'خطوط وملفات تصميم (SVG / TTF / OTF / PSD)', desc: 'أصول تصميم مفتوحة مع استبعاد مواقع التجميع المزعجة.', syntax: '(inurl:.svg OR inurl:.ttf OR inurl:.otf OR inurl:.psd)', apply: (s) => { s.exts = ['svg', 'ttf', 'otf', 'psd']; s.fileOpMode = 'inurl'; s.excludeSites = ['pinterest.com']; } },
+        { id: 'sa_gov', title: 'ملفات الجهات الحكومية والتعليمية السعودية', desc: 'البحث داخل النطاقات السعودية الرسمية.', syntax: 'filetype:pdf (site:.gov.sa OR site:.edu.sa)', apply: (s) => { s.exts = ['pdf']; s.fileOpMode = 'filetype'; s.sites = ['.gov.sa', '.edu.sa']; } },
+        { id: 'fresh_2026', title: 'أخبار ومقالات حديثة صافية (2026)', desc: 'نتائج ويب صافية بدون ملخصات AI لعام 2026.', syntax: 'after:2026-01-01 &udm=14', apply: (s) => { s.params.after = '2026-01-01'; s.params.tab = 'udm:14'; } },
+        { id: 'reddit_real', title: 'تجارب وآراء حقيقية من Reddit', desc: 'الحصول على نقاشات المستخدمين الحقيقيين.', syntax: 'site:reddit.com &udm=14', apply: (s) => { s.sites = ['reddit.com']; s.params.tab = 'udm:14'; } },
+        { id: 'verbatim_web', title: 'بحث حرفي صارم (Verbatim + Web Only)', desc: 'منع قوقل من تغيير أو استبدال كلمات البحث.', syntax: '&tbs=li:1&udm=14', apply: (s) => { s.params.verbatim = true; s.params.tab = 'udm:14'; } },
+        { id: 'archive_org', title: 'أرشيف ومكتبة Internet Archive', desc: 'البحث في الكتب والأرشيفات الرقمية في archive.org.', syntax: 'site:archive.org', apply: (s) => { s.sites = ['archive.org']; } }
+      ];
+
+      const CHEAT_SHEET = [
+        { syntax: '"عبارة"', desc: 'مطابقة حرفية لنفس العبارة بالترتيب.', example: '"دليل الأمن السيبراني"', status: 'active', inject: '"دليل الأمن السيبراني"' },
+        { syntax: 'OR / |', desc: 'البحث عن أي كلمة من عدة كلمات.', example: 'pdf OR epub', status: 'active', inject: 'pdf OR epub' },
+        { syntax: '-word', desc: 'استبعاد كلمة أو صياغة من النتائج.', example: 'python -course', status: 'active', inject: '-course' },
+        { syntax: '*', desc: 'حرف بدل لأي كلمة غير معروفة داخل عبارة.', example: '"أفضل برنامج * للماك"', status: 'active', inject: '"*"' },
+        { syntax: 'AROUND(N)', desc: 'وجود كلمتين قريبتين من بعضهما بمسافة N كلمة.', example: 'privacy AROUND(3) policy', status: 'active', inject: 'AROUND(3)' },
+        { syntax: 'min..max', desc: 'نطاق رقمي (سنوات، أسعار، إصدارات).', example: 'macOS 2023..2026', status: 'active', inject: '2023..2026' },
+        { syntax: 'site:', desc: 'حصر البحث في موقع أو نطاق محدد.', example: 'site:gov.sa', status: 'active', inject: 'site:' },
+        { syntax: '-site:', desc: 'استبعاد موقع من نتائج البحث.', example: '-site:pinterest.com', status: 'active', inject: '-site:pinterest.com' },
+        { syntax: 'filetype:', desc: 'البحث عن نوع ملف مفهرس نصياً في قوقل.', example: 'filetype:pdf', status: 'active', inject: 'filetype:pdf' },
+        { syntax: 'ext:', desc: 'مكافئ لـ filetype: لتحديد امتداد الملف.', example: 'ext:docx', status: 'active', inject: 'ext:docx' },
+        { syntax: 'inurl:', desc: 'كلمة أو نص موجود داخل رابط الصفحة.', example: 'inurl:releases', status: 'dir', inject: 'inurl:releases' },
+        { syntax: 'allinurl:', desc: 'وجود جميع الكلمات داخل الرابط.', example: 'allinurl:download mac pkg', status: 'dir', inject: 'allinurl:' },
+        { syntax: '-inurl:', desc: 'استبعاد كلمات محددة من رابط الصفحة.', example: '-inurl:(login|signup)', status: 'dir', inject: '-inurl:(html|htm|php|asp|jsp)' },
+        { syntax: 'intitle:', desc: 'وجود كلمة داخل عنوان الصفحة.', example: 'intitle:"index of"', status: 'dir', inject: 'intitle:"index of"' },
+        { syntax: 'allintitle:', desc: 'وجود جميع الكلمات داخل عنوان الصفحة.', example: 'allintitle:دليل بايثون', status: 'active', inject: 'allintitle:' },
+        { syntax: '-intitle:', desc: 'استبعاد كلمة من عنوان الصفحة.', example: '-intitle:trailer', status: 'active', inject: '-intitle:' },
+        { syntax: 'intext:', desc: 'وجود كلمة داخل محتوى الصفحة النصي.', example: 'intext:"parent directory"', status: 'dir', inject: 'intext:' },
+        { syntax: 'allintext:', desc: 'وجود جميع الكلمات داخل نص الصفحة.', example: 'allintext:شرح شبكات', status: 'active', inject: 'allintext:' },
+        { syntax: 'inanchor:', desc: 'البحث داخل نص الروابط التي تشير للصفحة.', example: 'inanchor:"direct download"', status: 'active', inject: 'inanchor:' },
+        { syntax: 'allinanchor:', desc: 'وجود جميع الكلمات في نص الروابط.', example: 'allinanchor:تحميل كتاب', status: 'active', inject: 'allinanchor:' },
+        { syntax: 'before:', desc: 'نتائج منشورة قبل تاريخ محدد.', example: 'before:2025-01-01', status: 'active', inject: 'before:2025-01-01' },
+        { syntax: 'after:', desc: 'نتائج منشورة بعد تاريخ محدد.', example: 'after:2026-01-01', status: 'active', inject: 'after:2026-01-01' },
+        { syntax: 'source:', desc: 'مصدر إخباري محدد في أخبار قوقل.', example: 'source:reuters', status: 'legacy', inject: 'source:' },
+        { syntax: 'define:', desc: 'عرض تعريف كلمة أو مصطلح.', example: 'define:API', status: 'legacy', inject: 'define:' },
+        { syntax: 'related:', desc: 'مواقع مشابهة (فعالية محدودة حالياً).', example: 'related:github.com', status: 'legacy', inject: 'related:' },
+        { syntax: 'cache:', desc: 'عرض النسخة المخبأة — أوقفه قوقل رسمياً.', example: 'cache:example.com', status: 'retired', inject: '' },
+        { syntax: '~', desc: 'البحث عن المرادفات — متوقف قديماً.', example: '~guide', status: 'retired', inject: '' },
+        { syntax: '+', desc: 'فرض كلمة كما هي — استُبدل بعلامات التنصيص.', example: '+pdf', status: 'legacy', inject: '' },
+        { syntax: 'udm=14', desc: 'بارامتر URL لعرض نتائج ويب صافية بدون AI.', example: '&udm=14', status: 'active', paramApply: (s) => { s.params.tab = 'udm:14'; } },
+        { syntax: 'tbs=li:1', desc: 'بارامتر URL لتفعيل البحث الحرفي (Verbatim).', example: '&tbs=li:1', status: 'active', paramApply: (s) => { s.params.verbatim = true; } },
+        { syntax: 'filter=0', desc: 'بارامتر URL لإظهار النتائج المخفية والمكررة.', example: '&filter=0', status: 'active', paramApply: (s) => { s.params.filter0 = true; } },
+        { syntax: 'tbs=qdr:', desc: 'بارامتر URL للوقت (h, d, w, m, y).', example: '&tbs=qdr:m', status: 'active', paramApply: (s) => { s.params.time = 'm'; } }
+      ];
+
+      /* ============================================================
+         Safe Storage & Helpers
+         ============================================================ */
+      const STORAGE_KEYS = {
+        theme: 'gadv_theme_v1',
+        customExts: 'gadv_custom_exts_v1',
+        history: 'gadv_history_v1',
+        favorites: 'gadv_favorites_v1'
+      };
+
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) { /* sandboxed or quota full */ }
+      }
+
+      function createEl(tag, attrs, text) {
+        const el = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach((k) => {
+            if (k === 'className') el.className = attrs[k];
+            else if (k === 'textContent') el.textContent = attrs[k];
+            else el.setAttribute(k, attrs[k]);
+          });
+        }
+        if (text !== undefined) el.textContent = text;
+        return el;
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        const t = createEl('div', { className: 'toast' }, message);
+        container.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => t.remove(), 220);
+        }, 2400);
+      }
+
+      function quoteIfSpaces(val) {
+        const v = String(val || '').trim();
+        if (!v) return '';
+        if (v.startsWith('"') && v.endsWith('"')) return v;
+        return /\s/.test(v) ? `"${v}"` : v;
+      }
+
+      function cleanExt(ext) {
+        return String(ext || '').trim().toLowerCase().replace(/^\.+/, '').replace(/[^a-z0-9_-]/g, '');
+      }
+
+      function copyText(text, successMsg) {
+        if (!text) { showToast('لا يوجد نص لنسخه'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (e) {
+          showToast('تعذّر النسخ تلقائياً');
+        }
+        ta.remove();
+      }
+
+      /* ============================================================
+         Application State
+         ============================================================ */
+      function defaultState() {
+        return {
+          keyword: '',
+          activeFileCat: 'docs',
+          fileOpMode: 'filetype',
+          exts: [],
+          exactTerms: [],
+          orTerms: [],
+          excludeTerms: [],
+          groupedTerms: '',
+          aroundW1: '',
+          aroundN: 3,
+          aroundW2: '',
+          rangeMin: '',
+          rangeMax: '',
+          sites: [],
+          excludeSites: [],
+          inurlMode: 'inurl',
+          inurls: [],
+          excludeInurls: [],
+          intitleMode: 'intitle',
+          intitle: '',
+          excludeIntitle: '',
+          intextMode: 'intext',
+          intext: '',
+          inanchorMode: 'inanchor',
+          inanchor: '',
+          openDirs: {
+            indexOf: false,
+            indexOfSlash: false,
+            parentDir: false,
+            dirListing: false,
+            cleanIndex: false,
+            lastModified: false,
+            excludeNoise: false,
+            matchExtInDir: false
+          },
+          params: {
+            time: '',
+            after: '',
+            before: '',
+            lang: '',
+            country: '',
+            safe: '',
+            tab: '',
+            verbatim: false,
+            filter0: false
+          },
+          manualEdit: false,
+          manualQuery: ''
+        };
+      }
+
+      let state = defaultState();
+      let customExts = safeGet(STORAGE_KEYS.customExts, []);
+      if (!Array.isArray(customExts)) customExts = [];
+      let historyItems = safeGet(STORAGE_KEYS.history, []);
+      if (!Array.isArray(historyItems)) historyItems = [];
+      let favoriteItems = safeGet(STORAGE_KEYS.favorites, []);
+      if (!Array.isArray(favoriteItems)) favoriteItems = [];
+
+      /* ============================================================
+         Query & URL Assembler
+         ============================================================ */
+      function buildQueryString() {
+        const parts = [];
+
+        if (state.keyword.trim()) parts.push(state.keyword.trim());
+
+        state.exactTerms.forEach((t) => {
+          const clean = t.trim().replace(/^"+|"+$/g, '');
+          if (clean) parts.push(`"${clean}"`);
+        });
+
+        if (state.orTerms.length === 1) {
+          parts.push(quoteIfSpaces(state.orTerms[0]));
+        } else if (state.orTerms.length > 1) {
+          parts.push(`(${state.orTerms.map(quoteIfSpaces).join(' OR ')})`);
+        }
+
+        if (state.groupedTerms.trim()) {
+          const g = state.groupedTerms.trim();
+          parts.push(g.startsWith('(') && g.endsWith(')') ? g : `(${g})`);
+        }
+
+        if (state.aroundW1.trim() && state.aroundW2.trim()) {
+          const n = Math.max(1, Math.min(50, parseInt(state.aroundN, 10) || 3));
+          parts.push(`${quoteIfSpaces(state.aroundW1)} AROUND(${n}) ${quoteIfSpaces(state.aroundW2)}`);
+        }
+
+        if (state.rangeMin.trim() && state.rangeMax.trim()) {
+          parts.push(`${state.rangeMin.trim()}..${state.rangeMax.trim()}`);
+        }
+
+        if (state.exts.length > 0) {
+          const extTokens = state.exts.map((e) => {
+            if (state.fileOpMode === 'ext') return `ext:${e}`;
+            if (state.fileOpMode === 'inurl') return `inurl:.${e}`;
+            return `filetype:${e}`;
+          });
+          parts.push(extTokens.length === 1 ? extTokens[0] : `(${extTokens.join(' OR ')})`);
+        }
+
+        if (state.sites.length > 0) {
+          const sTokens = state.sites.map((s) => `site:${s.trim()}`);
+          parts.push(sTokens.length === 1 ? sTokens[0] : `(${sTokens.join(' OR ')})`);
+        }
+
+        state.excludeSites.forEach((s) => {
+          if (s.trim()) parts.push(`-site:${s.trim()}`);
+        });
+
+        if (state.inurls.length > 0) {
+          if (state.inurlMode === 'allinurl') {
+            parts.push(`allinurl:${state.inurls.join(' ')}`);
+          } else {
+            const uTokens = state.inurls.map((u) => `inurl:${quoteIfSpaces(u)}`);
+            parts.push(uTokens.length === 1 ? uTokens[0] : `(${uTokens.join(' OR ')})`);
+          }
+        }
+
+        state.excludeInurls.forEach((u) => {
+          if (u.trim()) parts.push(`-inurl:${quoteIfSpaces(u)}`);
+        });
+
+        if (state.intitle.trim()) {
+          parts.push(`${state.intitleMode}:${state.intitleMode === 'allintitle' ? state.intitle.trim() : quoteIfSpaces(state.intitle)}`);
+        }
+        if (state.excludeIntitle.trim()) {
+          parts.push(`-intitle:${quoteIfSpaces(state.excludeIntitle)}`);
+        }
+        if (state.intext.trim()) {
+          parts.push(`${state.intextMode}:${state.intextMode === 'allintext' ? state.intext.trim() : quoteIfSpaces(state.intext)}`);
+        }
+        if (state.inanchor.trim()) {
+          parts.push(`${state.inanchorMode}:${state.inanchorMode === 'allinanchor' ? state.inanchor.trim() : quoteIfSpaces(state.inanchor)}`);
+        }
+
+        // Open Directories
+        if (state.openDirs.indexOf) parts.push('intitle:"index of"');
+        if (state.openDirs.indexOfSlash) parts.push('intitle:"index of /"');
+        if (state.openDirs.parentDir) parts.push('"parent directory"');
+        if (state.openDirs.dirListing) parts.push('intitle:"directory listing"');
+        if (state.openDirs.cleanIndex) parts.push('intitle:"index of" -inurl:(html|htm|php|asp|jsp)');
+        if (state.openDirs.lastModified) parts.push('"last modified" "size"');
+        if (state.openDirs.excludeNoise) parts.push('-inurl:(signup|login|register|cart)');
+        if (state.openDirs.matchExtInDir && state.exts.length > 0) {
+          const dirTokens = state.exts.map((e) => `+".${e}"`);
+          parts.push(dirTokens.length === 1 ? dirTokens[0] : `(${dirTokens.join(' OR ')})`);
+        }
+
+        if (state.params.after) parts.push(`after:${state.params.after}`);
+        if (state.params.before) parts.push(`before:${state.params.before}`);
+
+        state.excludeTerms.forEach((t) => {
+          if (t.trim()) parts.push(`-${quoteIfSpaces(t)}`);
+        });
+
+        return parts.join(' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function getCurrentQuery() {
+        return state.manualEdit ? state.manualQuery.trim() : buildQueryString();
+      }
+
+      function buildGoogleUrl() {
+        const q = getCurrentQuery();
+        const url = new URL('https://www.google.com/search');
+        url.searchParams.set('q', q);
+
+        const tbsParts = [];
+        if (state.params.time) tbsParts.push(`qdr:${state.params.time}`);
+        if (state.params.verbatim) tbsParts.push('li:1');
+        if (tbsParts.length > 0) url.searchParams.set('tbs', tbsParts.join(','));
+
+        if (state.params.lang) url.searchParams.set('lr', state.params.lang);
+        if (state.params.country) url.searchParams.set('gl', state.params.country);
+        if (state.params.safe) url.searchParams.set('safe', state.params.safe);
+        if (state.params.filter0) url.searchParams.set('filter', '0');
+
+        if (state.params.tab) {
+          const [k, v] = state.params.tab.split(':');
+          if (k && v) url.searchParams.set(k, v);
+        }
+        return url.toString();
+      }
+
+      function updatePreview() {
+        const preview = document.getElementById('queryPreview');
+        if (!state.manualEdit) {
+          preview.value = buildQueryString();
+        }
+        // Binary hint banner
+        const hasBinary = state.exts.some((e) => BINARY_EXTS.has(e));
+        document.getElementById('binaryHintBox').style.display = hasBinary ? 'flex' : 'none';
+
+        // Active URL params badge
+        const activeCount = [
+          state.params.time, state.params.lang, state.params.country,
+          state.params.safe, state.params.tab,
+          state.params.verbatim ? '1' : '', state.params.filter0 ? '1' : ''
+        ].filter(Boolean).length;
+        const badge = document.getElementById('activeParamsBadge');
+        if (activeCount > 0) {
+          badge.style.display = 'inline-flex';
+          badge.textContent = `${activeCount} فلاتر URL نشطة`;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      /* ============================================================
+         Render Functions
+         ============================================================ */
+      function renderFileCategories() {
+        const tabsEl = document.getElementById('fileCatTabs');
+        tabsEl.textContent = '';
+        const cats = [...FILE_CATEGORIES];
+        if (customExts.length > 0) {
+          cats.push({ id: 'custom', label: 'مخصصة', exts: customExts });
+        }
+        cats.forEach((cat) => {
+          const btn = createEl('button', {
+            type: 'button',
+            className: 'cat-tab' + (state.activeFileCat === cat.id ? ' active' : '')
+          }, cat.label);
+          btn.addEventListener('click', () => {
+            state.activeFileCat = cat.id;
+            renderFileCategories();
+            renderFileChips();
+          });
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function renderFileChips() {
+        const grid = document.getElementById('fileChipsGrid');
+        grid.textContent = '';
+        let exts = [];
+        if (state.activeFileCat === 'custom') {
+          exts = customExts;
+        } else {
+          const cat = FILE_CATEGORIES.find((c) => c.id === state.activeFileCat) || FILE_CATEGORIES[0];
+          exts = cat.exts;
+        }
+        exts.forEach((ext) => {
+          const isSelected = state.exts.includes(ext);
+          const isBinary = BINARY_EXTS.has(ext);
+          const chip = createEl('button', {
+            type: 'button',
+            className: 'chip ltr ' + (isSelected ? 'selected ' : '') + (isBinary ? 'binary-dot' : 'indexed-dot')
+          }, '.' + ext);
+          chip.addEventListener('click', () => {
+            if (isSelected) state.exts = state.exts.filter((x) => x !== ext);
+            else state.exts.push(ext);
+            renderFileChips();
+            renderSelectedExts();
+            updatePreview();
+          });
+          grid.appendChild(chip);
+        });
+      }
+
+      function renderSelectedExts() {
+        const wrap = document.getElementById('selectedExtsTags');
+        wrap.textContent = '';
+        if (state.exts.length === 0) {
+          wrap.appendChild(createEl('span', { className: 'muted' }, 'لم يتم اختيار صيغة بعد'));
+          return;
+        }
+        state.exts.forEach((ext) => {
+          const tag = createEl('span', { className: 'tag-item ltr' });
+          tag.appendChild(createEl('span', null, '.' + ext));
+          const rm = createEl('button', { type: 'button', className: 'tag-remove', 'aria-label': 'إزالة' }, '×');
+          rm.addEventListener('click', () => {
+            state.exts = state.exts.filter((x) => x !== ext);
+            renderFileChips();
+            renderSelectedExts();
+            updatePreview();
+          });
+          tag.appendChild(rm);
+          wrap.appendChild(tag);
+        });
+      }
+
+      function renderTagList(containerId, list, onRemove, isLtr) {
+        const wrap = document.getElementById(containerId);
+        wrap.textContent = '';
+        list.forEach((item, idx) => {
+          const tag = createEl('span', { className: 'tag-item' + (isLtr ? ' ltr' : '') });
+          tag.appendChild(createEl('span', null, item));
+          const rm = createEl('button', { type: 'button', className: 'tag-remove', 'aria-label': 'إزالة' }, '×');
+          rm.addEventListener('click', () => onRemove(idx));
+          tag.appendChild(rm);
+          wrap.appendChild(tag);
+        });
+      }
+
+      function renderAllTags() {
+        renderSelectedExts();
+        renderTagList('exactTags', state.exactTerms, (i) => { state.exactTerms.splice(i, 1); renderAllTags(); updatePreview(); }, false);
+        renderTagList('orTags', state.orTerms, (i) => { state.orTerms.splice(i, 1); renderAllTags(); updatePreview(); }, false);
+        renderTagList('excludeTags', state.excludeTerms, (i) => { state.excludeTerms.splice(i, 1); renderAllTags(); updatePreview(); }, false);
+        renderTagList('siteTags', state.sites, (i) => { state.sites.splice(i, 1); renderAllTags(); updatePreview(); }, true);
+        renderTagList('excludeSiteTags', state.excludeSites, (i) => { state.excludeSites.splice(i, 1); renderAllTags(); updatePreview(); }, true);
+        renderTagList('inurlTags', state.inurls, (i) => { state.inurls.splice(i, 1); renderAllTags(); updatePreview(); }, true);
+        renderTagList('excludeInurlTags', state.excludeInurls, (i) => { state.excludeInurls.splice(i, 1); renderAllTags(); updatePreview(); }, true);
+      }
+
+      function renderQuickChips(containerId, items, targetArray) {
+        const wrap = document.getElementById(containerId);
+        wrap.textContent = '';
+        items.forEach((item) => {
+          const btn = createEl('button', { type: 'button', className: 'chip ltr' }, item);
+          btn.style.minHeight = '30px';
+          btn.style.fontSize = '0.76rem';
+          btn.addEventListener('click', () => {
+            if (!targetArray.includes(item)) {
+              targetArray.push(item);
+              renderAllTags();
+              updatePreview();
+            }
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderOpenDirSwitches() {
+        const wrap = document.getElementById('openDirSwitches');
+        wrap.textContent = '';
+        OPEN_DIR_OPTIONS.forEach((opt) => {
+          const active = !!state.openDirs[opt.id];
+          const label = createEl('label', { className: 'switch-card' + (active ? ' active' : '') });
+          const textDiv = createEl('div');
+          textDiv.appendChild(createEl('div', { style: 'font-weight:700;font-size:0.86rem;' }, opt.title));
+          textDiv.appendChild(createEl('div', { className: 'ltr muted', style: 'font-size:0.73rem;margin-top:2px;' }, opt.syntax));
+          const cb = createEl('input', { type: 'checkbox' });
+          cb.checked = active;
+          cb.addEventListener('change', () => {
+            state.openDirs[opt.id] = cb.checked;
+            label.classList.toggle('active', cb.checked);
+            updatePreview();
+          });
+          label.appendChild(textDiv);
+          label.appendChild(cb);
+          wrap.appendChild(label);
+        });
+      }
+
+      function renderLegacyChips() {
+        const wrap = document.getElementById('legacyChips');
+        wrap.textContent = '';
+        LEGACY_CHIPS.forEach((c) => {
+          const btn = createEl('button', { type: 'button', className: 'chip ltr' }, c.label);
+          btn.addEventListener('click', () => {
+            const kw = document.getElementById('mainKeyword');
+            kw.value = (kw.value.trim() ? kw.value.trim() + ' ' : '') + c.insert;
+            state.keyword = kw.value;
+            updatePreview();
+            showToast(`تم إدراج ${c.label}`);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderPresets() {
+        const grid = document.getElementById('presetsGrid');
+        grid.textContent = '';
+        PRESETS.forEach((p) => {
+          const card = createEl('div', { className: 'preset-card' });
+          const top = createEl('div');
+          top.appendChild(createEl('h3', { className: 'preset-title' }, p.title));
+          top.appendChild(createEl('p', { className: 'preset-desc' }, p.desc));
+          const syn = createEl('div', { className: 'preset-syntax' }, p.syntax);
+          const btn = createEl('button', { type: 'button', className: 'btn btn-primary btn-sm' }, 'تطبيق القالب');
+          btn.addEventListener('click', () => {
+            const savedKw = state.keyword;
+            state = defaultState();
+            state.keyword = savedKw;
+            p.apply(state);
+            syncFormFromState();
+            switchTab('builder');
+            showToast(`تم تطبيق قالب: ${p.title}`);
+          });
+          card.appendChild(top);
+          card.appendChild(syn);
+          card.appendChild(btn);
+          grid.appendChild(card);
+        });
+      }
+
+      function renderHistoryAndFavorites() {
+        document.getElementById('historyCountBadge').textContent = String(historyItems.length);
+
+        const histWrap = document.getElementById('historyList');
+        histWrap.textContent = '';
+        if (historyItems.length === 0) {
+          histWrap.appendChild(createEl('p', { className: 'muted' }, 'لا يوجد سجل بحث حتى الآن.'));
+        } else {
+          historyItems.forEach((item, idx) => {
+            const row = createEl('div', { className: 'list-item' });
+            const top = createEl('div', { className: 'list-item-top' });
+            top.appendChild(createEl('span', { className: 'muted', style: 'font-size:0.76rem;' }, item.time || ''));
+            const acts = createEl('div', { style: 'display:flex;gap:5px;flex-wrap:wrap;' });
+            const btnLoad = createEl('button', { type: 'button', className: 'btn btn-sm' }, 'تحميل');
+            btnLoad.addEventListener('click', () => {
+              state.manualEdit = true;
+              state.manualQuery = item.query;
+              syncFormFromState();
+              switchTab('builder');
+            });
+            const btnOpen = createEl('button', { type: 'button', className: 'btn btn-sm btn-primary' }, 'فتح');
+            btnOpen.addEventListener('click', () => window.open(item.url || (`https://www.google.com/search?q=${encodeURIComponent(item.query)}`), '_blank', 'noopener'));
+            const btnDel = createEl('button', { type: 'button', className: 'btn btn-sm btn-danger' }, 'حذف');
+            btnDel.addEventListener('click', () => {
+              historyItems.splice(idx, 1);
+              safeSet(STORAGE_KEYS.history, historyItems);
+              renderHistoryAndFavorites();
+            });
+            acts.append(btnLoad, btnOpen, btnDel);
+            top.appendChild(acts);
+            row.appendChild(top);
+            row.appendChild(createEl('div', { className: 'list-item-query' }, item.query));
+            histWrap.appendChild(row);
+          });
+        }
+
+        const favWrap = document.getElementById('favoritesList');
+        favWrap.textContent = '';
+        if (favoriteItems.length === 0) {
+          favWrap.appendChild(createEl('p', { className: 'muted' }, 'لا توجد مفضلات محفوظة. استخدم زر «حفظ كمفضلة» بالأعلى.'));
+        } else {
+          favoriteItems.forEach((fav, idx) => {
+            const row = createEl('div', { className: 'list-item' });
+            const top = createEl('div', { className: 'list-item-top' });
+            top.appendChild(createEl('strong', null, fav.name));
+            const acts = createEl('div', { style: 'display:flex;gap:5px;' });
+            const btnLoad = createEl('button', { type: 'button', className: 'btn btn-sm btn-emerald' }, 'استخدام');
+            btnLoad.addEventListener('click', () => {
+              state = Object.assign(defaultState(), JSON.parse(JSON.stringify(fav.state)));
+              syncFormFromState();
+              switchTab('builder');
+              showToast(`تم تحميل المفضلة: ${fav.name}`);
+            });
+            const btnDel = createEl('button', { type: 'button', className: 'btn btn-sm btn-danger' }, 'حذف');
+            btnDel.addEventListener('click', () => {
+              favoriteItems.splice(idx, 1);
+              safeSet(STORAGE_KEYS.favorites, favoriteItems);
+              renderHistoryAndFavorites();
+            });
+            acts.append(btnLoad, btnDel);
+            top.appendChild(acts);
+            row.appendChild(top);
+            row.appendChild(createEl('div', { className: 'list-item-query' }, fav.preview || ''));
+            favWrap.appendChild(row);
+          });
+        }
+      }
+
+      function renderCheatSheet() {
+        const q = document.getElementById('cheatSearch').value.trim().toLowerCase();
+        const f = document.getElementById('cheatFilter').value;
+        const grid = document.getElementById('cheatGrid');
+        grid.textContent = '';
+
+        const statusMap = {
+          active: ['نشط', 'status-active'],
+          dir: ['للفهارس/الروابط', 'status-dir'],
+          legacy: ['محدود/قديم', 'status-legacy'],
+          retired: ['متوقف', 'status-retired']
+        };
+
+        CHEAT_SHEET.filter((item) => {
+          if (f !== 'all' && item.status !== f) return false;
+          if (!q) return true;
+          return (item.syntax + ' ' + item.desc + ' ' + item.example).toLowerCase().includes(q);
+        }).forEach((item) => {
+          const card = createEl('div', { className: 'list-item', style: 'margin:0;' });
+          const top = createEl('div', { className: 'list-item-top' });
+          top.appendChild(createEl('span', { className: 'op-badge', style: 'font-size:0.8rem;' }, item.syntax));
+          const [stText, stClass] = statusMap[item.status] || ['نشط', 'status-active'];
+          top.appendChild(createEl('span', { className: `status-badge ${stClass}` }, stText));
+          card.appendChild(top);
+          card.appendChild(createEl('div', { style: 'font-size:0.86rem;' }, item.desc));
+          card.appendChild(createEl('div', { className: 'list-item-query' }, item.example));
+          if (item.inject || item.paramApply) {
+            const btn = createEl('button', { type: 'button', className: 'btn btn-sm btn-emerald', style: 'align-self:flex-start;' }, 'تجربة الآن');
+            btn.addEventListener('click', () => {
+              if (item.paramApply) {
+                item.paramApply(state);
+              } else {
+                const kw = document.getElementById('mainKeyword');
+                kw.value = (kw.value.trim() ? kw.value.trim() + ' ' : '') + item.inject;
+                state.keyword = kw.value;
+              }
+              syncFormFromState();
+              switchTab('builder');
+              showToast(`تمت إضافة ${item.syntax}`);
+            });
+            card.appendChild(btn);
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      /* ============================================================
+         Sync State -> UI
+         ============================================================ */
+      function setSegmented(groupId, activeMode) {
+        const g = document.getElementById(groupId);
+        if (!g) return;
+        g.querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.mode === activeMode);
+        });
+      }
+
+      function syncFormFromState() {
+        document.getElementById('mainKeyword').value = state.keyword;
+        document.getElementById('groupedInput').value = state.groupedTerms;
+        document.getElementById('aroundW1').value = state.aroundW1;
+        document.getElementById('aroundN').value = state.aroundN;
+        document.getElementById('aroundW2').value = state.aroundW2;
+        document.getElementById('rangeMin').value = state.rangeMin;
+        document.getElementById('rangeMax').value = state.rangeMax;
+        document.getElementById('intitleInput').value = state.intitle;
+        document.getElementById('excludeIntitleInput').value = state.excludeIntitle;
+        document.getElementById('intextInput').value = state.intext;
+        document.getElementById('inanchorInput').value = state.inanchor;
+
+        document.getElementById('paramTime').value = state.params.time;
+        document.getElementById('paramAfter').value = state.params.after;
+        document.getElementById('paramBefore').value = state.params.before;
+        document.getElementById('paramLang').value = state.params.lang;
+        document.getElementById('paramCountry').value = state.params.country;
+        document.getElementById('paramSafe').value = state.params.safe;
+        document.getElementById('paramTab').value = state.params.tab;
+        document.getElementById('paramVerbatim').checked = !!state.params.verbatim;
+        document.getElementById('paramFilter0').checked = !!state.params.filter0;
+
+        setSegmented('fileOpModeGroup', state.fileOpMode);
+        setSegmented('inurlModeGroup', state.inurlMode);
+        setSegmented('intitleModeGroup', state.intitleMode);
+        setSegmented('intextModeGroup', state.intextMode);
+        setSegmented('inanchorModeGroup', state.inanchorMode);
+
+        const prev = document.getElementById('queryPreview');
+        if (state.manualEdit) {
+          prev.removeAttribute('readonly');
+          prev.value = state.manualQuery;
+          document.getElementById('btnToggleManual').classList.add('btn-amber');
+        } else {
+          prev.setAttribute('readonly', 'readonly');
+          document.getElementById('btnToggleManual').classList.remove('btn-amber');
+        }
+
+        renderFileCategories();
+        renderFileChips();
+        renderAllTags();
+        renderOpenDirSwitches();
+        updatePreview();
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabId));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabId}`));
+      }
+
+      function recordHistory() {
+        const q = getCurrentQuery();
+        if (!q) return;
+        const url = buildGoogleUrl();
+        historyItems = historyItems.filter((h) => h.query !== q);
+        historyItems.unshift({
+          query: q,
+          url: url,
+          time: new Date().toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' })
+        });
+        if (historyItems.length > 30) historyItems = historyItems.slice(0, 30);
+        safeSet(STORAGE_KEYS.history, historyItems);
+        renderHistoryAndFavorites();
+      }
+
+      /* ============================================================
+         PWA Icon Generator, Dynamic Manifest & Export Center
+         ============================================================ */
+      function generateAppIconCanvas(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Background rounded gradient
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#0b1120');
+        grad.addColorStop(1, '#1e3a5f');
+        ctx.fillStyle = grad;
+        const r = size * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.arcTo(size, 0, size, size, r);
+        ctx.arcTo(size, size, 0, size, r);
+        ctx.arcTo(0, size, 0, 0, r);
+        ctx.arcTo(0, 0, size, 0, r);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle border
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = Math.max(2, size * 0.03);
+        ctx.stroke();
+
+        // Search circle
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = size * 0.08;
+        ctx.beginPath();
+        ctx.arc(size * 0.44, size * 0.42, size * 0.20, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Search handle
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = size * 0.09;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.59, size * 0.57);
+        ctx.lineTo(size * 0.77, size * 0.75);
+        ctx.stroke();
+
+        // Angle brackets inside lens
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = size * 0.038;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(size * 0.39, size * 0.37);
+        ctx.lineTo(size * 0.33, size * 0.42);
+        ctx.lineTo(size * 0.39, size * 0.47);
+        ctx.moveTo(size * 0.49, size * 0.37);
+        ctx.lineTo(size * 0.55, size * 0.42);
+        ctx.lineTo(size * 0.49, size * 0.47);
+        ctx.stroke();
+
+        return canvas;
+      }
+
+      function getManifestObject(icon192Src, icon512Src) {
+        return {
+          name: 'باحث قوقل المتقدم',
+          short_name: 'باحث قوقل',
+          description: 'تطبيق بناء صياغات البحث المتقدم في قوقل والوصول المباشر للملفات يعمل دون اتصال بالإنترنت.',
+          start_url: './index.html',
+          scope: './',
+          display: 'standalone',
+          dir: 'rtl',
+          lang: 'ar',
+          background_color: '#070b14',
+          theme_color: '#0b1120',
+          icons: [
+            { src: icon192Src, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512Src, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+      }
+
+      const SW_CODE = `const CACHE_NAME = 'gadv-search-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => caches.match('./index.html')))
+  );
+});
+`;
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`تم تنزيل ${filename}`);
+      }
+
+      let deferredPrompt = null;
+
+      function initPwa() {
+        const c192 = generateAppIconCanvas(192);
+        const c512 = generateAppIconCanvas(512);
+        const data192 = c192.toDataURL('image/png');
+        const data512 = c512.toDataURL('image/png');
+
+        document.getElementById('pwaIconPreviewImg').src = data192;
+
+        // Attach dynamic Blob manifest
+        try {
+          const manifestBlob = new Blob([JSON.stringify(getManifestObject(data192, data512), null, 2)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = manifestUrl;
+          document.head.appendChild(link);
+        } catch (e) { /* ignore */ }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          document.getElementById('btnInstallTop').style.display = 'inline-flex';
+          document.getElementById('btnInstallPwaMain').style.display = 'inline-flex';
+          document.getElementById('pwaStatusText').textContent = 'متصفحك يدعم التثبيت المباشر الآن! اضغط زر «تثبيت التطبيق الآن».';
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          document.getElementById('btnInstallTop').style.display = 'none';
+          document.getElementById('btnInstallPwaMain').style.display = 'none';
+          showToast('تم تثبيت التطبيق بنجاح!');
+        });
+
+        const triggerInstall = async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        };
+        document.getElementById('btnInstallTop').addEventListener('click', triggerInstall);
+        document.getElementById('btnInstallPwaMain').addEventListener('click', triggerInstall);
+
+        // Downloads
+        document.getElementById('dlIndexHtml').addEventListener('click', () => {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'index.html');
+        });
+        document.getElementById('dlManifest').addEventListener('click', () => {
+          const obj = getManifestObject('./icon-192.png', './icon-512.png');
+          downloadBlob(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' }), 'manifest.json');
+        });
+        document.getElementById('dlSw').addEventListener('click', () => {
+          downloadBlob(new Blob([SW_CODE], { type: 'application/javascript;charset=utf-8' }), 'sw.js');
+        });
+        document.getElementById('dlIcon192').addEventListener('click', () => {
+          c192.toBlob((b) => b && downloadBlob(b, 'icon-192.png'), 'image/png');
+        });
+        document.getElementById('dlIcon512').addEventListener('click', () => {
+          c512.toBlob((b) => b && downloadBlob(b, 'icon-512.png'), 'image/png');
+        });
+        document.getElementById('dlStartServer').addEventListener('click', () => {
+          const cmd = '#!/bin/bash\ncd "$(dirname "$0")"\necho "Opening http://localhost:8000 ..."\nopen "http://localhost:8000" 2>/dev/null || true\npython3 -m http.server 8000\n';
+          downloadBlob(new Blob([cmd], { type: 'text/plain;charset=utf-8' }), 'start-server.command');
+        });
+        document.getElementById('dlReadme').addEventListener('click', () => {
+          const txt = 'باحث قوقل المتقدم (PWA)\n====================\n1) ضع جميع الملفات (index.html, manifest.json, sw.js, icon-192.png, icon-512.png) في مجلد واحد.\n2) شغّل خادم محلي داخل المجلد بالأمر:\n   python3 -m http.server 8000\n3) افتح http://localhost:8000 في Chrome أو Brave واضغط أيقونة التثبيت.\n4) على Android: ارفع المجلد على استضافة HTTPS مجانية مثل Netlify Drop أو GitHub Pages.\n';
+          downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), 'README.txt');
+        });
+      }
+
+      /* ============================================================
+         Event Bindings
+         ============================================================ */
+      function bindEvents() {
+        // Theme
+        const savedTheme = safeGet(STORAGE_KEYS.theme, 'dark');
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('metaThemeColor').setAttribute('content', savedTheme === 'dark' ? '#0b1120' : '#f1f5f9');
+        document.getElementById('btnThemeToggle').addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', cur);
+          document.getElementById('metaThemeColor').setAttribute('content', cur === 'dark' ? '#0b1120' : '#f1f5f9');
+          safeSet(STORAGE_KEYS.theme, cur);
+        });
+
+        // Navigation tabs
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Main keyword
+        const kw = document.getElementById('mainKeyword');
+        kw.addEventListener('input', () => { state.keyword = kw.value; updatePreview(); });
+        document.getElementById('btnClearKeyword').addEventListener('click', () => {
+          kw.value = ''; state.keyword = ''; updatePreview(); kw.focus();
+        });
+
+        // Manual edit toggle
+        const prev = document.getElementById('queryPreview');
+        document.getElementById('btnToggleManual').addEventListener('click', () => {
+          state.manualEdit = !state.manualEdit;
+          if (state.manualEdit) {
+            state.manualQuery = prev.value;
+            prev.removeAttribute('readonly');
+            prev.focus();
+          } else {
+            prev.setAttribute('readonly', 'readonly');
+          }
+          document.getElementById('btnToggleManual').classList.toggle('btn-amber', state.manualEdit);
+          updatePreview();
+        });
+        prev.addEventListener('input', () => {
+          if (state.manualEdit) state.manualQuery = prev.value;
+        });
+
+        // Action buttons
+        document.getElementById('btnSearchGoogle').addEventListener('click', () => {
+          if (!getCurrentQuery()) { showToast('اكتب كلمة بحث أو اختر صيغة أولاً'); return; }
+          recordHistory();
+          window.open(buildGoogleUrl(), '_blank', 'noopener');
+        });
+        document.getElementById('btnSearchScholar').addEventListener('click', () => {
+          const q = getCurrentQuery();
+          if (!q) { showToast('اكتب كلمة بحث أولاً'); return; }
+          recordHistory();
+          window.open(`https://scholar.google.com/scholar?q=${encodeURIComponent(q)}`, '_blank', 'noopener');
+        });
+        document.getElementById('btnCopyQuery').addEventListener('click', () => {
+          const q = getCurrentQuery();
+          if (q) recordHistory();
+          copyText(q, 'تم نسخ صيغة البحث');
+        });
+        document.getElementById('btnCopyUrl').addEventListener('click', () => {
+          if (getCurrentQuery()) recordHistory();
+          copyText(buildGoogleUrl(), 'تم نسخ رابط قوقل الكامل');
+        });
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+          state = defaultState();
+          syncFormFromState();
+          showToast('تمت إعادة ضبط جميع الحقول');
+        });
+
+        // Segmented toggles
+        const bindSeg = (id, key) => {
+          document.getElementById(id).querySelectorAll('.seg-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              state[key] = b.dataset.mode;
+              setSegmented(id, state[key]);
+              updatePreview();
+            });
+          });
+        };
+        bindSeg('fileOpModeGroup', 'fileOpMode');
+        bindSeg('inurlModeGroup', 'inurlMode');
+        bindSeg('intitleModeGroup', 'intitleMode');
+        bindSeg('intextModeGroup', 'intextMode');
+        bindSeg('inanchorModeGroup', 'inanchorMode');
+
+        // Custom extension
+        const addCustomExt = () => {
+          const inp = document.getElementById('customExtInput');
+          const ext = cleanExt(inp.value);
+          if (!ext) { showToast('أدخل امتداداً صالحاً مثل nfo أو zst'); return; }
+          if (!customExts.includes(ext)) {
+            customExts.push(ext);
+            safeSet(STORAGE_KEYS.customExts, customExts);
+          }
+          if (!state.exts.includes(ext)) state.exts.push(ext);
+          inp.value = '';
+          state.activeFileCat = 'custom';
+          renderFileCategories();
+          renderFileChips();
+          renderSelectedExts();
+          updatePreview();
+        };
+        document.getElementById('btnAddCustomExt').addEventListener('click', addCustomExt);
+        document.getElementById('customExtInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomExt(); } });
+        document.getElementById('btnClearExts').addEventListener('click', () => {
+          state.exts = []; renderFileChips(); renderSelectedExts(); updatePreview();
+        });
+
+        // Smart binary button
+        document.getElementById('btnEnableBinaryMode').addEventListener('click', () => {
+          state.fileOpMode = 'inurl';
+          state.openDirs.cleanIndex = true;
+          state.openDirs.excludeNoise = true;
+          state.openDirs.matchExtInDir = true;
+          syncFormFromState();
+          showToast('تم تفعيل صيغة الروابط المباشرة والفهارس المفتوحة');
+        });
+
+        // Tag inputs helper
+        const bindTagAdder = (inputId, btnId, getArr) => {
+          const inp = document.getElementById(inputId);
+          const add = () => {
+            const v = inp.value.trim();
+            if (!v) return;
+            const arr = getArr();
+            if (!arr.includes(v)) arr.push(v);
+            inp.value = '';
+            renderAllTags();
+            updatePreview();
+          };
+          document.getElementById(btnId).addEventListener('click', add);
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+        };
+        bindTagAdder('exactInput', 'btnAddExact', () => state.exactTerms);
+        bindTagAdder('orInput', 'btnAddOr', () => state.orTerms);
+        bindTagAdder('excludeInput', 'btnAddExclude', () => state.excludeTerms);
+        bindTagAdder('siteInput', 'btnAddSite', () => state.sites);
+        bindTagAdder('excludeSiteInput', 'btnAddExcludeSite', () => state.excludeSites);
+        bindTagAdder('inurlInput', 'btnAddInurl', () => state.inurls);
+        bindTagAdder('excludeInurlInput', 'btnAddExcludeInurl', () => state.excludeInurls);
+
+        // Plain inputs
+        const bindInput = (id, fn) => {
+          document.getElementById(id).addEventListener('input', (e) => { fn(e.target.value); updatePreview(); });
+        };
+        bindInput('groupedInput', (v) => { state.groupedTerms = v; });
+        bindInput('aroundW1', (v) => { state.aroundW1 = v; });
+        bindInput('aroundN', (v) => { state.aroundN = v; });
+        bindInput('aroundW2', (v) => { state.aroundW2 = v; });
+        bindInput('rangeMin', (v) => { state.rangeMin = v; });
+        bindInput('rangeMax', (v) => { state.rangeMax = v; });
+        bindInput('intitleInput', (v) => { state.intitle = v; });
+        bindInput('excludeIntitleInput', (v) => { state.excludeIntitle = v; });
+        bindInput('intextInput', (v) => { state.intext = v; });
+        bindInput('inanchorInput', (v) => { state.inanchor = v; });
+
+        document.getElementById('btnInsertWildcard').addEventListener('click', () => {
+          kw.value = (kw.value.trim() ? kw.value.trim() + ' ' : '') + '*';
+          state.keyword = kw.value;
+          updatePreview();
+          kw.focus();
+        });
+
+        // Params
+        const bindParam = (id, key, isCheck) => {
+          document.getElementById(id).addEventListener('change', (e) => {
+            state.params[key] = isCheck ? e.target.checked : e.target.value;
+            updatePreview();
+          });
+        };
+        bindParam('paramTime', 'time', false);
+        bindParam('paramAfter', 'after', false);
+        bindParam('paramBefore', 'before', false);
+        bindParam('paramLang', 'lang', false);
+        bindParam('paramCountry', 'country', false);
+        bindParam('paramSafe', 'safe', false);
+        bindParam('paramTab', 'tab', false);
+        bindParam('paramVerbatim', 'verbatim', true);
+        bindParam('paramFilter0', 'filter0', true);
+
+        // Save Favorite Modal
+        const modal = document.getElementById('saveFavModal');
+        const favInp = document.getElementById('favNameInput');
+        document.getElementById('btnOpenSaveFav').addEventListener('click', () => {
+          favInp.value = '';
+          modal.classList.add('open');
+          setTimeout(() => favInp.focus(), 50);
+        });
+        document.getElementById('btnCancelFav').addEventListener('click', () => modal.classList.remove('open'));
+        document.getElementById('btnConfirmSaveFav').addEventListener('click', () => {
+          const name = favInp.value.trim() || 'بحث محفوظ';
+          favoriteItems.unshift({
+            name: name,
+            preview: getCurrentQuery(),
+            state: JSON.parse(JSON.stringify(state))
+          });
+          safeSet(STORAGE_KEYS.favorites, favoriteItems);
+          modal.classList.remove('open');
+          renderHistoryAndFavorites();
+          showToast('تم حفظ المفضلة');
+        });
+        favInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('btnConfirmSaveFav').click(); });
+
+        // History & JSON Export/Import
+        document.getElementById('btnClearHistory').addEventListener('click', () => {
+          historyItems = [];
+          safeSet(STORAGE_KEYS.history, historyItems);
+          renderHistoryAndFavorites();
+          showToast('تم مسح السجل');
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const data = { favorites: favoriteItems, history: historyItems, customExts: customExts };
+          downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'google-search-backup.json');
+        });
+        document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importJsonFile').click());
+        document.getElementById('importJsonFile').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (Array.isArray(parsed.favorites)) favoriteItems = parsed.favorites;
+              if (Array.isArray(parsed.history)) historyItems = parsed.history;
+              if (Array.isArray(parsed.customExts)) customExts = parsed.customExts;
+              safeSet(STORAGE_KEYS.favorites, favoriteItems);
+              safeSet(STORAGE_KEYS.history, historyItems);
+              safeSet(STORAGE_KEYS.customExts, customExts);
+              renderFileCategories();
+              renderHistoryAndFavorites();
+              showToast('تم استيراد النسخة الاحتياطية بنجاح');
+            } catch (err) {
+              showToast('ملف JSON غير صالح');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Cheat sheet filters
+        document.getElementById('cheatSearch').addEventListener('input', renderCheatSheet);
+        document.getElementById('cheatFilter').addEventListener('change', renderCheatSheet);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+            e.preventDefault();
+            kw.focus();
+          } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('btnSearchGoogle').click();
+          } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+            e.preventDefault();
+            document.getElementById('btnCopyQuery').click();
+          } else if (e.key === 'Escape') {
+            modal.classList.remove('open');
+          }
+        });
+      }
+
+      /* ============================================================
+         Bootstrap
+         ============================================================ */
+      window.addEventListener('DOMContentLoaded', () => {
+        renderQuickChips('quickSiteChips', QUICK_SITES, state.sites);
+        renderQuickChips('quickExcludeSiteChips', QUICK_EXCLUDE_SITES, state.excludeSites);
+        renderQuickChips('quickInurlChips', QUICK_INURL, state.inurls);
+        renderQuickChips('quickExcludeInurlChips', QUICK_EXCLUDE_INURL, state.excludeInurls);
+        renderLegacyChips();
+        renderPresets();
+        renderCheatSheet();
+        renderHistoryAndFavorites();
+        bindEvents();
+        syncFormFromState();
+        initPwa();
+      });
+    })();
+  </script>
+</body>
+</html>
